@@ -28,7 +28,10 @@
 
 افتح الرابط، وحط لينك الصفحة، واضغط «افحص الصفحة». بيشتغل على الموبايل زي الكمبيوتر، وبدون تركيب أي حاجة.
 
-الصفحات اللي بتمنع القراءة من متصفح تاني (CORS) بيتم جلبها عن طريق وسيط مجاني؛ ولو الوسيط مش شغال، الصفحة بتقولك تلصق كود الصفحة بدل اللينك، وده بيشتغل مع أي صفحة بدون أي وسيط.
+**مهم:** معظم المواقع بتمنع المتصفح إنه يقرا صفحة من دومين تاني، وده قيد في المتصفح نفسه (CORS) مش عيب في الأداة. فخانة اللينك بتشتغل مع الصفحات اللي بتسمح بالقراءة بس، ومع الباقي فيه طريقين مضمونين:
+
+- **الفحص الكامل من غير متصفح:** من صفحة [GitHub Actions](https://github.com/sonoa-agency/arabic-seo-checker/actions/workflows/seo-check.yml) اضغط Run workflow، وحط اللينك، والنتيجة بتظهر في صفحة التشغيل وبتتحفظ في `results/latest.json`، والصفحة هنا بتعرض آخر نتيجة محفوظة أول ما تفتح. مجاني، من غير سيرفر، وبيشتغل مع أي موقع.
+- **لصق كود الصفحة:** افتح الصفحة، واعمل «عرض المصدر»، والصق الكود في الخانة تحت. بيشتغل مع أي صفحة، بدون وسيط وبدون إنترنت.
 
 ## من سطر الأوامر
 
@@ -140,7 +143,10 @@ Every check comes back as **PASS**, **WARN** or **FAIL**, with the number that w
 
 Open the link, paste a page URL, tap check. Works the same on a phone as on a desktop, with nothing to install.
 
-Pages that block cross-origin reads (CORS) are fetched through a free public proxy; if the proxy is unavailable the page tells you to paste the page source instead, which works on any page with no proxy at all.
+**One thing to know:** most sites block a browser from reading a page on another domain. That is the browser's own rule (CORS), not a flaw in the tool. The URL box therefore only works for pages that allow it, and there are two paths that always work:
+
+- **The full check without a browser:** open the [GitHub Actions](https://github.com/sonoa-agency/arabic-seo-checker/actions/workflows/seo-check.yml) page, press Run workflow, enter the URL. The result appears on the run page and is saved to `results/latest.json`, which this page shows at the top the next time you open it. Free, no server, works on any site.
+- **Paste the page source:** open the page, view its source, paste it into the box below. Works on any page, with no proxy and no network.
 
 ## On the command line
 
