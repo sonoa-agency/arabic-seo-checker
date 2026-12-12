@@ -2,11 +2,19 @@
 
 ![مخرج الأداة الحقيقي على sonoa.online](https://github.com/user-attachments/assets/1e90dfcb-1d2a-467b-870a-9b14da28551b)
 
+**Arabic SEO Checker** — a one-page checker for the SEO basics that actually break on Arabic websites: RTL page direction, the `hreflang` / `x-default` pair that links the Arabic and English versions, and title and description length counted in characters. Eight checks, each reported as pass, warn or fail with the measured value.
+
+Run it in the browser with no install: **https://sonoa-agency.github.io/arabic-seo-checker/** — paste a URL or the page source. Or from the command line with Python 3, no dependencies: `python3 seo_check.py https://example.com`
+
+Free, open source, built in-house at Sonoa Agency (Egypt). It reports what is missing on a page; it does not promise rankings.
+
+---
+
 أداة صغيرة تفحص صفحة واحدة وتراجع أساسيات السيو عليها، ومعاها الحاجات اللي بتفرق فعلًا في المواقع العربية: اتجاه الصفحة RTL، وربط العربي بالإنجليزي بـ`hreflang`، وطول العنوان والوصف بالحرف.
 
 فيها نسختين:
 
-- **من المتصفح، بدون تركيب:** <https://sonoa-agency.github.io/arabic-seo-checker/> — تحط لينك، أو تلصق كود الصفحة، وتطلعلك النتيجة.
+- **من المتصفح، بدون تركيب:** — تحط لينك، أو تلصق كود الصفحة، وتطلعلك النتيجة.
 - **من سطر الأوامر:** `seo_check.py`، بايثون بدون أي مكتبة خارجية.
 
 ## بتفحص إيه
@@ -19,7 +27,7 @@
 | الكانونيكال | موجود، لينك كامل، وبيشاور على الصفحة نفسها |
 | hreflang | النسخ التانية موجودة، وفيها نسخة إنجليزي، وفيها `x-default` |
 | اتجاه الصفحة | صفحة عربي لازم `dir="rtl"`، والإنجليزي `ltr` |
-| لغة الصفحة | `<html lang>` مكتوبة صح |
+| لغة الصفحة | ` ` مكتوبة صح |
 | الأرشفة | الصفحة `noindex` ولا متاحة للبحث |
 
 كل بند بيطلع بنتيجة: **نجح** أو **تحذير** أو **فشل**، ومعه تفصيل بالرقم اللي اتقاس.
@@ -121,7 +129,7 @@ A small tool that checks one page for on-page SEO basics, with the parts that ac
 
 Two versions:
 
-- **In the browser, nothing to install:** <https://sonoa-agency.github.io/arabic-seo-checker/> — paste a URL, or paste the page source, and read the result.
+- **In the browser, nothing to install:** — paste a URL, or paste the page source, and read the result.
 - **On the command line:** `seo_check.py`, Python with no third-party libraries.
 
 ## What it checks
@@ -134,7 +142,7 @@ Two versions:
 | Canonical | present, absolute, and pointing at the page itself |
 | hreflang | other-language versions exist, including English and `x-default` |
 | Direction | an Arabic page needs `dir="rtl"`, an English page `ltr` |
-| Language | `<html lang>` is set correctly |
+| Language | ` ` is set correctly |
 | Indexing | the page is not `noindex` |
 
 Every check comes back as **PASS**, **WARN** or **FAIL**, with the number that was measured.
