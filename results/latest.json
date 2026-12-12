@@ -1,0 +1,94 @@
+{
+  "url": "https://sonoa.online/",
+  "final_url": "https://sonoa.online/",
+  "checked_at": "2026-12-12 10:32 UTC",
+  "lang": "ar",
+  "dir": "rtl",
+  "title": "شركة تسويق إلكتروني في الزقازيق ومصر | وكالة صنع",
+  "description": "صنع وكالة تسويق إلكتروني في الزقازيق بالشرقية مصر: سوشيال ميديا ومواقع ومتاجر وتصوير ومونتاج وجرافيك، نعمل في كل المجالات ومتميزون في الطبي والتجميل",
+  "h1": [
+    "نصنع حضورك الرقمي نحوّل الزوار لعملاء."
+  ],
+  "canonical": "https://sonoa.online/",
+  "hreflang": [
+    {
+      "lang": "ar",
+      "href": "https://sonoa.online/"
+    },
+    {
+      "lang": "en",
+      "href": "https://sonoa.online/en/"
+    },
+    {
+      "lang": "x-default",
+      "href": "https://sonoa.online/"
+    }
+  ],
+  "checks": [
+    {
+      "check": "HTTP",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "check": "lang",
+      "status": "PASS",
+      "detail": "ar"
+    },
+    {
+      "check": "dir (RTL)",
+      "status": "PASS",
+      "detail": "dir=\"rtl\" on <html>"
+    },
+    {
+      "check": "title",
+      "status": "PASS",
+      "detail": "48 chars - شركة تسويق إلكتروني في الزقازيق ومصر | وكالة صنع"
+    },
+    {
+      "check": "title length",
+      "status": "PASS",
+      "detail": "48 chars, within 15-60"
+    },
+    {
+      "check": "meta description",
+      "status": "PASS",
+      "detail": "148 chars"
+    },
+    {
+      "check": "description length",
+      "status": "PASS",
+      "detail": "148 chars, within 50-160"
+    },
+    {
+      "check": "h1",
+      "status": "PASS",
+      "detail": "1 - نصنع حضورك الرقمي نحوّل الزوار لعملاء."
+    },
+    {
+      "check": "canonical",
+      "status": "PASS",
+      "detail": "self-referencing - https://sonoa.online/"
+    },
+    {
+      "check": "hreflang",
+      "status": "PASS",
+      "detail": "3 alternates (ar, en, x-default)"
+    },
+    {
+      "check": "hreflang English",
+      "status": "PASS",
+      "detail": "en alternate present"
+    },
+    {
+      "check": "hreflang x-default",
+      "status": "PASS",
+      "detail": "x-default present"
+    },
+    {
+      "check": "robots",
+      "status": "PASS",
+      "detail": "indexable"
+    }
+  ]
+}
