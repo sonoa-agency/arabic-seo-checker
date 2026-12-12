@@ -1,6 +1,6 @@
 # فحص SEO عربي · Arabic SEO Checker
 
-![مخرج الأداة الحقيقي على sonoa.online](screenshot.png)
+![مخرج الأداة الحقيقي على sonoa.online](https://github.com/user-attachments/assets/1e90dfcb-1d2a-467b-870a-9b14da28551b)
 
 أداة صغيرة تفحص صفحة واحدة وتراجع أساسيات السيو عليها، ومعاها الحاجات اللي بتفرق فعلًا في المواقع العربية: اتجاه الصفحة RTL، وربط العربي بالإنجليزي بـ`hreflang`، وطول العنوان والوصف بالحرف.
 
@@ -112,7 +112,7 @@ Checked 2026-12-12 12:21 EET  |  lang=en  dir=ltr
 
 # Arabic SEO Checker
 
-![Real output on sonoa.online](screenshot.png)
+![Real output on sonoa.online](https://github.com/user-attachments/assets/1e90dfcb-1d2a-467b-870a-9b14da28551b)
 
 A small tool that checks one page for on-page SEO basics, with the parts that actually matter on Arabic sites: page direction (RTL), linking Arabic and English with `hreflang`, and title and description length counted in characters.
 
