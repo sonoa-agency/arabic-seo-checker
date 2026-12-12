@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فحص SEO عربي — أداة صُنع</title>
+<meta name="description" content="أداة مجانية تفحص صفحة واحدة وتراجع أساسيات السيو: طول العنوان والوصف، عنوان H1، الكانونيكال، نسخة إنجليزي بـhreflang، واتجاه الصفحة RTL للعربي. تعمل من المتصفح بدون تركيب.">
+<style>
+  :root{
+    --bg:#0d121e; --card:#161d2d; --line:#243049; --txt:#e2e8f0; --dim:#94a3b8;
+    --pass:#4ade80; --warn:#facc15; --fail:#f87171; --accent:#f4b942;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+    line-height:1.7;padding:18px 14px 40px}
+  .wrap{max-width:760px;margin:0 auto}
+  header h1{font-size:1.45rem;margin:0 0 6px}
+  header p{margin:0 0 18px;color:var(--dim);font-size:.95rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+  label{display:block;font-size:.9rem;color:var(--dim);margin-bottom:6px}
+  input[type=url],textarea{width:100%;background:#0f1626;color:var(--txt);border:1px solid var(--line);
+    border-radius:10px;padding:12px;font-size:1rem;font-family:inherit}
+  textarea{min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;direction:ltr;text-align:left}
+  button{background:var(--accent);color:#1a1408;border:0;border-radius:10px;padding:13px 18px;
+    font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer;width:100%;margin-top:10px}
+  button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:600}
+  button:disabled{opacity:.55}
+  details{margin-top:12px}
+  summary{cursor:pointer;color:var(--dim);font-size:.9rem}
+  .row{display:grid;grid-template-columns:64px 1fr;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .st{font-size:.8rem;font-weight:700;padding:2px 6px;border-radius:6px;text-align:center;align-self:start}
+  .pass{background:rgba(74,222,128,.14);color:var(--pass)}
+  .warn{background:rgba(250,204,21,.14);color:var(--warn)}
+  .fail{background:rgba(248,113,113,.14);color:var(--fail)}
+  .name{font-weight:600;font-size:.95rem}
+  .det{grid-column:2;color:var(--dim);font-size:.86rem;word-break:break-word}
+  .sum{font-weight:700;margin:4px 0 0}
+  .note{color:var(--dim);font-size:.85rem;margin:10px 0 0}
+  .err{color:var(--fail);font-size:.92rem}
+  .spin{color:var(--dim);font-size:.92rem}
+  footer{color:var(--dim);font-size:.85rem;text-align:center;margin-top:26px}
+  footer a{color:var(--accent);text-decoration:none}
+  @media(min-width:640px){body{padding:32px 20px 60px} header h1{font-size:1.8rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>فحص SEO عربي</h1>
+    <p>حط لينك صفحة، وشوف أساسيات السيو عليها: العنوان والوصف، H1، الكانونيكال، نسخة إنجليزي بـhreflang، واتجاه الصفحة للعربي. من غير تركيب ولا حساب.</p>
+  </header>
+
+  <div class="card">
+    <label for="url">لينك الصفحة</label>
+    <input id="url" type="url" inputmode="url" placeholder="https://sonoa.online/" autocomplete="off">
+    <button id="go">افحص الصفحة</button>
+    <p class="note" id="status"></p>
+
+    <details>
+      <summary>الصفحة مش بتتفتح من هنا؟ الصق كودها بدل اللينك</summary>
+      <p class="note">افتح الصفحة، واعمل «عرض المصدر»، وانسخ الكود كله والصقه هنا. ده بيشتغل مع أي صفحة من غير أي وسيط.</p>
+      <textarea id="src" placeholder="<html> ... </html>"></textarea>
+      <button class="ghost" id="goSrc">افحص الكود الملصوق</button>
+    </details>
+  </div>
+
+  <div class="card" id="out" hidden>
+    <div id="rows"></div>
+    <p class="sum" id="sum"></p>
+  </div>
+
+  <footer>
+    أداة داخلية بنيناها في <a href="https://sonoa.online/" target="_blank" rel="noopener">وكالة صُنع</a> وبنستخدمها في مراجعة صفحاتنا.
+    نسخة سطر الأوامر في <a href="https://github.com/sonoa-agency/arabic-seo-checker" target="_blank" rel="noopener">الريبو</a>.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var RTL_LANGS = ["ar","arc","bal","ckb","dv","fa","he","ks","ku","ps","sd","ug","ur","yi"];
+  var TITLE_MIN = 15, TITLE_MAX = 60, DESC_MIN = 50, DESC_MAX = 160;
+
+  var el = function(id){ return document.getElementById(id); };
+  var out = el("out"), rows = el("rows"), sum = el("sum"), statusEl = el("status");
+  var go = el("go"), goSrc = el("goSrc");
+
+  function short(t, n){
+    t = (t || "").replace(/\s+/g, " ").trim();
+    return t.length <= n ? t : t.slice(0, n - 1) + "…";
+  }
+
+  function norm(u){
+    try {
+      var p = new URL(u);
+      var path = p.pathname.replace(/\/+$/, "") || "/";
+      return p.protocol.toLowerCase() + "//" + p.host.toLowerCase() + path + (p.search || "");
+    } catch(e){ return (u || "").trim(); }
+  }
+
+  function meta(doc, name){
+    var list = doc.querySelectorAll("meta");
+    for (var i = 0; i < list.length; i++){
+      var n = (list[i].getAttribute("name") || "").toLowerCase();
+      if (n === name.toLowerCase()) return list[i].getAttribute("content") || "";
+    }
+    return null;
+  }
+
+  function linksByRel(doc, rel){
+    var res = [], list = doc.querySelectorAll("link[rel]");
+    for (var i = 0; i < list.length; i++){
+      var rels = (list[i].getAttribute("rel") || "").toLowerCase().split(/\s+/);
+      if (rels.indexOf(rel) !== -1) res.push(list[i]);
+    }
+    return res;
+  }
+
+  function analyze(html, opts){
+    var doc = new DOMParser().parseFromString(html, "text/html");
+    var pageUrl = opts.finalUrl || opts.requestedUrl || "";
+    var r = [];
+    function add(name, st, det){ r.push({name: name, st: st, det: det}); }
+
+    if (opts.status) add("حالة الاتصال", opts.status === 200 ? "pass" : "warn", "HTTP " + opts.status);
+
+    var htmlEl = doc.documentElement || {};
+    var lang = (htmlEl.getAttribute && htmlEl.getAttribute("lang") || "").trim();
+    var dir = (htmlEl.getAttribute && htmlEl.getAttribute("dir") || "").trim().toLowerCase();
+    var base = lang.split("-")[0].toLowerCase();
+    var isRtl = RTL_LANGS.indexOf(base) !== -1;
+
+    add("لغة الصفحة", lang ? "pass" : "warn", lang || "مش مكتوبة في <html lang>");
+
+    if (isRtl){
+      if (dir === "rtl") add("اتجاه الصفحة", "pass", 'dir="rtl" على <html>');
+      else if (!dir) add("اتجاه الصفحة", "fail", 'اللغة عربي بس مفيش dir="rtl"');
+      else add("اتجاه الصفحة", "fail", 'اللغة عربي وdir="' + dir + '"');
+    } else {
+      if (!dir || dir === "ltr") add("اتجاه الصفحة", "pass", dir || "افتراضي (ltr)");
+      else add("اتجاه الصفحة", "warn", 'dir="' + dir + '" على صفحة مش RTL');
+    }
+
+    var title = (doc.title || "").replace(/\s+/g, " ").trim();
+    if (!title) add("العنوان", "fail", "مفيش <title>");
+    else {
+      add("العنوان", "pass", title.length + " حرف — " + short(title, 55));
+      if (title.length < TITLE_MIN) add("طول العنوان", "warn", title.length + " حرف، الأحسن " + TITLE_MIN + "-" + TITLE_MAX);
+      else if (title.length > TITLE_MAX) add("طول العنوان", "warn", title.length + " حرف، أطول من " + TITLE_MAX + " — جوجل ممكن تقصّه");
+      else add("طول العنوان", "pass", title.length + " حرف، في المدى " + TITLE_MIN + "-" + TITLE_MAX);
+    }
+
+    var desc = meta(doc, "description");
+    if (desc === null) add("الوصف", "fail", "مفيش meta description");
+    else if (!desc.trim()) add("الوصف", "fail", "موجود وفاضي");
+    else {
+      add("الوصف", "pass", desc.length + " حرف");
+      if (desc.length < DESC_MIN) add("طول الوصف", "warn", desc.length + " حرف، الأحسن " + DESC_MIN + "-" + DESC_MAX);
+      else if (desc.length > DESC_MAX) add("طول الوصف", "warn", desc.length + " حرف، أطول من " + DESC_MAX);
+      else add("طول الوصف", "pass", desc.length + " حرف، في المدى " + DESC_MIN + "-" + DESC_MAX);
+    }
+
+    var h1s = doc.querySelectorAll("h1");
+    if (h1s.length === 1) add("عنوان H1", "pass", "واحد — " + short(h1s[0].textContent, 55));
+    else if (h1s.length === 0) add("عنوان H1", "fail", "مفيش H1 في الصفحة");
+    else add("عنوان H1", "warn", h1s.length + " عناوين H1، خليها واحد");
+
+    var can = linksByRel(doc, "canonical");
+    if (!can.length) add("الكانونيكال", "fail", "مش موجود");
+    else {
+      var href = can[0].getAttribute("href") || "";
+      var abs = "";
+      try { abs = new URL(href, pageUrl || "https://example.com/").href; } catch(e){ abs = href; }
+      var isAbsolute = /^https?:\/\//i.test(href);
+      if (!isAbsolute) add("الكانونيكال", "fail", "مش لينك كامل: " + href);
+      else if (!pageUrl) add("الكانونيكال", "pass", abs + " (محتاج اللينك عشان نتأكد إنه بيشاور على نفسه)");
+      else if (norm(abs) === norm(pageUrl)) add("الكانونيكال", "pass", "بيشاور على الصفحة نفسها — " + abs);
+      else add("الكانونيكال", "warn", "بيشاور على صفحة تانية — " + abs);
+    }
+
+    var alts = [];
+    var links = doc.querySelectorAll("link[rel][hreflang]");
+    for (var i = 0; i < links.length; i++){
+      var rels = (links[i].getAttribute("rel") || "").toLowerCase().split(/\s+/);
+      if (rels.indexOf("alternate") !== -1) alts.push({
+        lang: links[i].getAttribute("hreflang") || "",
+        href: links[i].getAttribute("href") || ""
+      });
+    }
+    if (!alts.length) add("hreflang", "warn", "مفيش نسخ بلغات تانية");
+    else {
+      var langs = alts.map(function(a){ return a.lang; });
+      var others = langs.filter(function(l){ return l.toLowerCase() !== lang.toLowerCase(); });
+      var detail = alts.length + " نسخ (" + langs.join(", ") + ")";
+      add("hreflang", others.length ? "pass" : "warn", others.length ? detail : detail + " — مفيش نسخة بلغة تانية");
+      var hasEn = langs.some(function(l){ return l.toLowerCase().indexOf("en") === 0; });
+      var hasX = langs.some(function(l){ return l.toLowerCase() === "x-default"; });
+      add("نسخة إنجليزي", hasEn ? "pass" : "warn", hasEn ? "موجودة" : "مفيش hreflang للإنجليزي");
+      add("x-default", hasX ? "pass" : "warn", hasX ? "موجود" : "مفيش x-default");
+    }
+
+    var robots = (meta(doc, "robots") || "").toLowerCase();
+    if (robots.indexOf("noindex") !== -1) add("الأرشفة", "warn", "الصفحة noindex — مش هتظهر في البحث");
+    else add("الأرشفة", "pass", "متاحة للأرشفة");
+
+    return r;
+  }
+
+  function render(result, info){
+    rows.innerHTML = "";
+    var counts = {pass: 0, warn: 0, fail: 0};
+    result.forEach(function(item){
+      counts[item.st]++;
+      var row = document.createElement("div");
+      row.className = "row";
+      var st = document.createElement("span");
+      st.className = "st " + item.st;
+      st.textContent = item.st === "pass" ? "نجح" : item.st === "warn" ? "تحذير" : "فشل";
+      var name = document.createElement("span");
+      name.className = "name";
+      name.textContent = item.name;
+      var det = document.createElement("span");
+      det.className = "det";
+      det.textContent = item.det;
+      row.appendChild(st); row.appendChild(name); row.appendChild(det);
+      rows.appendChild(row);
+    });
+    sum.textContent = counts.pass + " نجح، " + counts.warn + " تحذير، " + counts.fail + " فشل";
+    out.hidden = false;
+    if (info) statusEl.textContent = info;
+  }
+
+  function fetchText(url){
+    var attempts = [
+      {label: "مباشر", make: function(u){ return u; }},
+      {label: "عبر وسيط مجاني", make: function(u){ return "https://api.allorigins.win/raw?url=" + encodeURIComponent(u); }},
+      {label: "عبر وسيط تاني", make: function(u){ return "https://corsproxy.io/?url=" + encodeURIComponent(u); }}
+    ];
+    var i = 0;
+    function next(){
+      if (i >= attempts.length) return Promise.reject(new Error("cors"));
+      var a = attempts[i++];
+      var ctrl = new AbortController();
+      var timer = setTimeout(function(){ ctrl.abort(); }, 20000);
+      return fetch(a.make(url), {signal: ctrl.signal, redirect: "follow"})
+        .then(function(res){
+          clearTimeout(timer);
+          if (!res.ok) throw new Error("http " + res.status);
+          return res.text().then(function(text){
+            return {html: text, status: a.label === "مباشر" ? res.status : null, how: a.label,
+                    finalUrl: a.label === "مباشر" ? res.url : url};
+          });
+        })
+        .catch(function(){ clearTimeout(timer); return next(); });
+    }
+    return next();
+  }
+
+  function runUrl(){
+    var url = (el("url").value || "").trim();
+    if (!url) { statusEl.textContent = "اكتب لينك الصفحة الأول."; return; }
+    if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+    go.disabled = true;
+    statusEl.className = "spin";
+    statusEl.textContent = "بنجيب الصفحة...";
+    fetchText(url).then(function(res){
+      var result = analyze(res.html, {status: res.status, finalUrl: res.finalUrl, requestedUrl: url});
+      render(result, "اتفحصت " + (res.finalUrl || url) + (res.status ? "" : " (" + res.how + ")"));
+    }).catch(function(){
+      statusEl.className = "err";
+      statusEl.textContent = "الصفحة دي مش بتسمحلنا نقراها من المتصفح. افتحها، واعمل «عرض المصدر»، والصق الكود في الخانة تحت.";
+    }).then(function(){ go.disabled = false; });
+  }
+
+  function runSource(){
+    var html = el("src").value || "";
+    if (html.trim().length < 40){ statusEl.textContent = "الصق كود الصفحة كامل الأول."; return; }
+    var url = (el("url").value || "").trim();
+    if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+    var result = analyze(html, {finalUrl: url, requestedUrl: url});
+    render(result, "اتفحص الكود الملصوق" + (url ? " — " + url : ""));
+    statusEl.className = "note";
+    statusEl.textContent = "";
+  }
+
+  go.addEventListener("click", runUrl);
+  goSrc.addEventListener("click", runSource);
+  el("url").addEventListener("keydown", function(e){ if (e.key === "Enter") runUrl(); });
+})();
+</script>
+</body>
+</html>
