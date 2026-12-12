@@ -57,6 +57,7 @@
     <input id="url" type="url" inputmode="url" placeholder="https://sonoa.online/" autocomplete="off">
     <button id="go">افحص الصفحة</button>
     <p class="note" id="status"></p>
+    <p class="note">لو الصفحة مش بتتفتح من المتصفح (معظم المواقع بتمنع ده)، افحصها من <a href="https://github.com/sonoa-agency/arabic-seo-checker/actions/workflows/seo-check.yml" target="_blank" rel="noopener">GitHub Actions</a>: اضغط Run workflow، وحط اللينك، والنتيجة بتظهر في صفحة التشغيل وتتحفظ هنا تحت.</p>
 
     <details>
       <summary>الصفحة مش بتتفتح من هنا؟ الصق كودها بدل اللينك</summary>
@@ -64,6 +65,12 @@
       <textarea id="src" placeholder="<html> ... </html>"></textarea>
       <button class="ghost" id="goSrc">افحص الكود الملصوق</button>
     </details>
+  </div>
+
+  <div class="card" id="last" hidden>
+    <p class="note" id="lastInfo"></p>
+    <div id="lastRows"></div>
+    <p class="sum" id="lastSum"></p>
   </div>
 
   <div class="card" id="out" hidden>
@@ -285,6 +292,50 @@
     statusEl.className = "note";
     statusEl.textContent = "";
   }
+
+  var AR = {
+    "HTTP": "حالة الاتصال", "lang": "لغة الصفحة", "dir": "اتجاه الصفحة", "dir (RTL)": "اتجاه الصفحة",
+    "title": "العنوان", "title length": "طول العنوان", "meta description": "الوصف",
+    "description length": "طول الوصف", "h1": "عنوان H1", "canonical": "الكانونيكال",
+    "hreflang": "hreflang", "hreflang English": "نسخة إنجليزي", "hreflang x-default": "x-default",
+    "robots": "الأرشفة"
+  };
+  var ST = {PASS: "pass", WARN: "warn", FAIL: "fail"};
+
+  function renderSaved(data){
+    var box = document.getElementById("lastRows");
+    var items = (data.checks || []).map(function(c){
+      return {name: AR[c.check] || c.check, st: ST[c.status] || "warn", det: c.detail};
+    });
+    var counts = {pass: 0, warn: 0, fail: 0};
+    box.innerHTML = "";
+    items.forEach(function(item){
+      counts[item.st] = (counts[item.st] || 0) + 1;
+      var row = document.createElement("div");
+      row.className = "row";
+      var st = document.createElement("span");
+      st.className = "st " + item.st;
+      st.textContent = item.st === "pass" ? "نجح" : item.st === "warn" ? "تحذير" : "فشل";
+      var name = document.createElement("span");
+      name.className = "name";
+      name.textContent = item.name;
+      var det = document.createElement("span");
+      det.className = "det";
+      det.textContent = item.det;
+      row.appendChild(st); row.appendChild(name); row.appendChild(det);
+      box.appendChild(row);
+    });
+    document.getElementById("lastInfo").textContent =
+      "آخر فحص محفوظ — " + (data.final_url || data.url) + " · " + (data.checked_at || "");
+    document.getElementById("lastSum").textContent =
+      counts.pass + " نجح، " + counts.warn + " تحذير، " + counts.fail + " فشل";
+    document.getElementById("last").hidden = false;
+  }
+
+  fetch("results/latest.json", {cache: "no-store"})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ if (d && d.checks && d.checks.length) renderSaved(d); })
+    .catch(function(){});
 
   go.addEventListener("click", runUrl);
   goSrc.addEventListener("click", runSource);
