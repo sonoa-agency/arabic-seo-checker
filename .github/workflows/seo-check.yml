@@ -1,0 +1,58 @@
+name: SEO check
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Page URL to check'
+        required: true
+        type: string
+      check_alternates:
+        description: 'Also fetch each hreflang alternate and check it links back'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the checker
+        env:
+          PAGE_URL: ${{ inputs.url }}
+          ALT: ${{ inputs.check_alternates }}
+        run: |
+          args=""
+          if [ "$ALT" = "true" ]; then args="--check-alternates"; fi
+          python3 seo_check.py "$PAGE_URL" $args > report.txt || true
+          cat report.txt
+          mkdir -p results
+          python3 seo_check.py "$PAGE_URL" --json > results/latest.json || true
+
+      - name: Publish the report to the run summary
+        env:
+          PAGE_URL: ${{ inputs.url }}
+        run: |
+          {
+            echo "## فحص SEO — $PAGE_URL"
+            echo ""
+            echo '```'
+            cat report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the result for the web page
+        continue-on-error: true
+        env:
+          PAGE_URL: ${{ inputs.url }}
+        run: |
+          git config user.name "sonoa-agency"
+          git config user.email "info@sonoa.online"
+          git add results/latest.json
+          git diff --staged --quiet || git commit -m "SEO check: $PAGE_URL"
+          git push
